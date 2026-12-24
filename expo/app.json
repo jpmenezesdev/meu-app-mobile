@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "Operação Sobrevivência",
     "slug": "pa4d23ab001ad484183c63cfa45f9100d",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pa4d23ab001ad484183c63cfa45f9100d",
     "platforms": [
       "ios",
