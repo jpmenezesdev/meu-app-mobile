@@ -32,7 +32,8 @@
       "expo-audio"
     ],
     "android": {
-      "package": "app.pa4d23ab001ad484183c63cfa45f9100d"
+      "package": "app.pa4d23ab001ad484183c63cfa45f9100d",
+      "versionCode": 2
     }
   }
 }
