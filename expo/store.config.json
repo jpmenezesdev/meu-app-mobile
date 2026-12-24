@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Operação Sobrevivência",
+        "subtitle": "Jogo retrô de sobrevivência",
+        "description": "Operação Sobrevivência traz a tensão da sobrevivência para a palma da sua mão, com visual pixelado de inspiração retrô e uma interface fluida.\n\nO app usa gráficos desenhados em tempo real, animações suaves, efeitos sonoros e resposta tátil para deixar cada toque mais intenso.\n\nSeu progresso fica salvo no próprio aparelho, então você pode fechar o app e continuar depois do ponto em que parou.\n\nTambém é possível receber notificações e abrir o app rapidamente por atalhos na tela inicial.\n\nBaixe e comece sua operação.",
+        "keywords": [
+          "pixel",
+          "aventura",
+          "arcade",
+          "missão",
+          "ação",
+          "estratégia",
+          "desafio",
+          "offline",
+          "clássico",
+          "casual"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Operação Sobrevivência",
+        "shortDescription": "Jogo de sobrevivência com visual pixelado retrô, sons e vibração a cada toque.",
+        "fullDescription": "Operação Sobrevivência é um jogo de sobrevivência com estilo retrô, feito para quem gosta de desafios e de visual pixelado.\n\nA experiência combina gráficos desenhados em tempo real, animações suaves e uma interface fluida. Os efeitos sonoros e a resposta tátil, com vibração a cada toque, dão mais impacto às suas ações durante a missão.\n\nSeu progresso é salvo no aparelho. Assim, é fácil fechar o jogo e voltar depois para continuar de onde parou, sem perder o que já conquistou.\n\nO app também oferece notificações e atalhos rápidos na tela inicial, para você retomar a ação em poucos segundos.\n\nPrincipais recursos:\n- Visual pixelado de inspiração retrô\n- Gráficos e animações fluidas\n- Efeitos sonoros e vibração\n- Progresso salvo automaticamente no dispositivo\n- Notificações e atalhos na tela inicial\n\nInstale agora e encare o desafio de sobreviver."
+      }
+    }
+  }
+}
