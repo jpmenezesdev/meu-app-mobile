@@ -79,7 +79,11 @@ export function GameScreen() {
   const layoutRef = useRef<Layout | null>(null);
   const gameRef = useRef<Game | null>(null);
   const points = useRef<Point[]>([]);
+  // Touches seen since the last frame, so a tap shorter than a frame still presses its button.
+  const seen = useRef<Point[]>([]);
   const keys = useRef<Record<string, boolean>>({});
+  // A key tapped and let go between two frames still counts once.
+  const taps = useRef<Record<string, boolean>>({});
   const bestRef = useRef(0);
   const calmRef = useRef(calm);
   calmRef.current = calm;
@@ -95,6 +99,7 @@ export function GameScreen() {
     initSfx();
     gameRef.current = createGame(L.viewW);
     points.current = [];
+    seen.current = [];
     setMode("play");
   }, [setMode]);
 
@@ -130,6 +135,7 @@ export function GameScreen() {
     const unKeys = subscribeKeys((code, down) => {
       keys.current[code] = down;
       if (!down) return;
+      taps.current[code] = true;
       const m = modeRef.current;
       if (code === "KeyP" || code === "Escape") {
         if (m === "play") actions.current.setMode("paused");
@@ -141,6 +147,7 @@ export function GameScreen() {
     });
     const unPointers = subscribePointers((list) => {
       points.current = list.map((p) => ({ x: p.x - offset.current.x, y: p.y - offset.current.y }));
+      seen.current.push(...points.current);
     });
     return () => {
       unKeys();
@@ -163,8 +170,10 @@ export function GameScreen() {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       const m = modeRef.current;
-      const held = m === "play" ? pressed(L, points.current) : NONE;
-      const k = keys.current;
+      const held = m === "play" ? pressed(L, seen.current.length ? [...points.current, ...seen.current] : points.current) : NONE;
+      seen.current = [];
+      const k = { ...taps.current, ...Object.fromEntries(Object.entries(keys.current).filter(([, on]) => on)) };
+      taps.current = {};
       if (m === "play") {
         if (held.pause && !wasPause) actions.current.setMode("paused");
         wasPause = held.pause;
@@ -231,6 +240,7 @@ export function GameScreen() {
   };
   const onTouch = (e: GestureResponderEvent) => {
     points.current = e.nativeEvent.touches.map((t) => ({ x: t.pageX - offset.current.x, y: t.pageY - offset.current.y }));
+    seen.current.push(...points.current);
   };
   const touch = Platform.OS === "web" ? {} : { onTouchStart: onTouch, onTouchMove: onTouch, onTouchEnd: onTouch, onTouchCancel: onTouch };
 
