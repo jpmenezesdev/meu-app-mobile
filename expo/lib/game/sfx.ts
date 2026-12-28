@@ -22,6 +22,7 @@ const SOURCES: Partial<Record<GameEvent, [number, number, number]>> = {
   victory: [require("../../assets/sfx/victory.wav"), 1, 0.7],
   gameover: [require("../../assets/sfx/gameover.wav"), 1, 0.7],
   go: [require("../../assets/sfx/go.wav"), 1, 0.6],
+  pick: [require("../../assets/sfx/go.wav"), 2, 0.35],
 };
 
 type Pool = { players: AudioModule.AudioPlayer[]; next: number };
