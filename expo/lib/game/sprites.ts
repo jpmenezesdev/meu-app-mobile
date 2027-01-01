@@ -13,6 +13,18 @@ const WOOD = 0x8a5a30;
 const WOOD_S = 0x5f3c1f;
 const PALE = 0xf3f0d8;
 
+/** Colors of each mission's scenery: sky bands, ground, bushes and the three backdrop layers. */
+export type Theme = {
+  sky: number[]; haze: number; top: number; topL: number; topD: number; dirt: number; dirtD: number; dirtL: number;
+  bush: number; bushL: number; bushHi: number; bushOut: number; far: [number, number]; mid: [number, number, number]; near: [number, number, number];
+};
+export const THEMES: Theme[] = [
+  { sky: [0x86c9bd, 0x9dd6bf, 0xb6e2c0, 0xcdebc2], haze: 0xdff2c8, top: 0x4f9a3a, topL: 0x8fd65a, topD: 0x2e6b2c, dirt: 0x6b4a2f, dirtD: 0x55381f, dirtL: 0x86633f, bush: 0x2e7a3a, bushL: 0x4f9a3a, bushHi: 0x8fd65a, bushOut: 0x163d24, far: [0x8fc4ae, 0x69a88f], mid: [0x3c8163, 0x4c9672, 0x2f6650], near: [0x1d5237, 0x2a6b45, 0x1a3527] },
+  { sky: [0xf2a65a, 0xf6bd73, 0xf9d391, 0xfbe5b3], haze: 0xfdf0cf, top: 0xe3c27a, topL: 0xf5e0a0, topD: 0xb58a48, dirt: 0xc49a58, dirtD: 0xa67c40, dirtL: 0xd9b470, bush: 0x8a7a34, bushL: 0xa8963e, bushHi: 0xd2c46a, bushOut: 0x4a3e1c, far: [0xe9b98a, 0xd99a68], mid: [0xc27a4a, 0xd89060, 0x9c5c38], near: [0x7a4a2c, 0x96603a, 0x5a3420] },
+  { sky: [0x6fa3d4, 0x8fbbe0, 0xb0d2ea, 0xd0e6f2], haze: 0xe8f3f8, top: 0xf2f6fa, topL: 0xffffff, topD: 0xb4c6d8, dirt: 0x6e7c90, dirtD: 0x56627a, dirtL: 0x8a98aa, bush: 0x2f5f58, bushL: 0x3f7a6c, bushHi: 0xf2f6fa, bushOut: 0x1a3338, far: [0xc4d8e8, 0x9ab8d2], mid: [0x5a86a0, 0xe8f0f6, 0x44687e], near: [0x27485a, 0xdce8f0, 0x1a3240] },
+  { sky: [0x3a2a4a, 0x5a3450, 0x8a4450, 0xc0604a], haze: 0xe89a5a, top: 0x7a7f8a, topL: 0xa9b0ba, topD: 0x454952, dirt: 0x3a3d48, dirtD: 0x2a2c35, dirtL: 0x50545f, bush: 0x4a4038, bushL: 0x6a5a48, bushHi: 0xc8402e, bushOut: 0x1c1a1c, far: [0x6a3c50, 0x4c2c44], mid: [0x35263a, 0xffc060, 0x2a1e30], near: [0x1c1622, 0xff9a1f, 0x120e18] },
+];
+
 export class Bmp {
   d: Uint8Array;
   constructor(
@@ -95,7 +107,7 @@ function rng(seed: number) {
 }
 
 type Pal = {
-  kind: "hero" | "rifle" | "runner";
+  kind: "hero" | "rifle" | "runner" | "gren";
   hat: number;
   hatS: number;
   shirt: number;
@@ -108,6 +120,7 @@ type Pose = { a: [number, number]; b: [number, number]; bob: number; lean: numbe
 
 const HERO: Pal = { kind: "hero", hat: 0x3a2a20, hatS: 0xe0402f, shirt: 0x3d86b8, shirtS: 0x2a5d86, pants: 0xd8c28a, pantsS: 0xa88f58, boot: 0x3b2b22 };
 const RIFLE: Pal = { kind: "rifle", hat: 0x5d6b3a, hatS: 0x3f4a26, shirt: 0xc79a52, shirtS: 0x94692f, pants: 0x8a6238, pantsS: 0x644524, boot: 0x2c2420 };
+const GREN: Pal = { kind: "gren", hat: 0x2f4f5f, hatS: 0xf2c94c, shirt: 0x3f6f5a, shirtS: 0x2a4d3f, pants: 0x3a3f4a, pantsS: 0x2a2d36, boot: 0x1c1a1c };
 const RUNNER: Pal = { kind: "runner", hat: 0xb5302c, hatS: 0x7d1f1f, shirt: 0x8d4763, shirtS: 0x5e2c42, pants: 0x4a4a5e, pantsS: 0x33333f, boot: 0x24201f };
 
 function soldier(p: Pal, s: Pose) {
@@ -147,6 +160,10 @@ function soldier(p: Pal, s: Pose) {
     g.rect(8 + ox, 3 + oy, 9, 1, p.hat);
     g.rect(8 + ox, 4 + oy, 10, 1, p.hatS);
     g.px(11 + ox, 2 + oy, 0x8a9a5c);
+  } else if (p.kind === "gren") {
+    g.rect(9 + ox, 1 + oy, 7, 1, p.hat);
+    g.rect(8 + ox, 2 + oy, 9, 2, p.hat);
+    g.rect(8 + ox, 4 + oy, 9, 1, p.hatS);
   } else {
     g.rect(10 + ox, 2 + oy, 5, 1, p.hat);
     g.rect(8 + ox, 3 + oy, 8, 2, p.hat);
@@ -267,11 +284,8 @@ function jeep(f: number) {
   return g.outline();
 }
 
-function tank(f: number) {
+function tank(f: number, hull = 0x5b6b5a, hullS = 0x3e4b42, hullL = 0x7d8f78) {
   const g = new Bmp(84, 54);
-  const hull = 0x5b6b5a;
-  const hullS = 0x3e4b42;
-  const hullL = 0x7d8f78;
   const steel = 0x2a2d36;
   // tracks
   g.rect(8, 40, 70, 12, steel);
@@ -318,6 +332,124 @@ function tank(f: number) {
   g.rect(43, 3, 4, 1, OUT);
   g.rect(42, 0, 8, 2, 0xb5302c);
   g.px(49, 2, 0xb5302c);
+  return g.outline();
+}
+
+/** The last boss: a walking war machine, facing left like the tank, with its cannon and launcher in the same places. */
+function mech(f: number) {
+  const g = new Bmp(84, 54);
+  const arm = 0x8a3a34;
+  const armS = 0x5e2422;
+  const armL = 0xb85a4a;
+  const steel = 0x2a2d36;
+  const steelL = 0x6a7284;
+  const leg = (x: number, lift: number) => {
+    g.rect(x, 34, 8, 10 - lift, steel);
+    g.rect(x + 1, 34, 2, 10 - lift, steelL);
+    g.rect(x - 3, 44 - lift, 14, 5, arm);
+    g.rect(x - 3, 47 - lift, 14, 2, armS);
+    g.rect(x - 5, 49 - lift, 18, 3, steel);
+  };
+  leg(22, f ? 2 : 0);
+  leg(52, f ? 0 : 2);
+  g.rect(16, 30, 52, 5, steel);
+  g.rect(16, 30, 52, 1, steelL);
+  g.rect(12, 8, 58, 22, arm);
+  g.rect(12, 8, 58, 2, armL);
+  g.rect(12, 25, 58, 5, armS);
+  g.rect(60, 10, 10, 20, armS);
+  g.rect(16, 12, 16, 7, 0x1c1f24);
+  g.rect(17, 13, 14, 2, 0x5fd0e0);
+  g.rect(17, 15, 5, 2, 0x3a9ab0);
+  g.px(46, 15, 0xf2c94c);
+  g.rect(45, 16, 3, 1, 0xf2c94c);
+  g.px(46, 17, 0xf2c94c);
+  for (let x = 38; x < 60; x += 6) g.px(x, 22, armS);
+  g.rect(3, 18, 12, 5, steel);
+  g.rect(3, 18, 12, 1, steelL);
+  g.rect(1, 16, 5, 9, steel);
+  g.rect(1, 16, 5, 1, steelL);
+  g.rect(61, 2, 8, 7, steel);
+  g.rect(61, 2, 8, 1, steelL);
+  g.px(63, 4, 0xe0402f);
+  g.px(66, 4, 0xe0402f);
+  g.rect(34, 4, 10, 4, steel);
+  g.rect(36, 5, 2, 1, 0xe0402f);
+  g.rect(70, 12, 6, 12, steel);
+  g.rect(72, 9, 2, 3, steelL);
+  return g.outline();
+}
+
+/** The mountain boss: a gunship facing left. The body the shots hit sits 6 px inside this picture. */
+function heli(f: number) {
+  const g = new Bmp(84, 34);
+  const body = 0x4a6a7a;
+  const bodyS = 0x324a58;
+  const bodyL = 0x6f93a4;
+  const steel = 0x2a2d36;
+  g.rect(40, 14, 38, 4, body);
+  g.rect(40, 17, 38, 1, bodyS);
+  g.rect(74, 7, 5, 9, body);
+  if (f) g.rect(80, 5, 1, 12, steel);
+  else g.rect(76, 10, 7, 1, steel);
+  g.rect(10, 10, 34, 16, body);
+  g.rect(6, 13, 6, 11, body);
+  g.rect(14, 8, 26, 2, body);
+  g.rect(14, 8, 26, 1, bodyL);
+  g.rect(8, 22, 36, 4, bodyS);
+  g.rect(12, 26, 30, 2, bodyS);
+  g.rect(8, 12, 12, 8, 0x1c2a34);
+  g.rect(9, 13, 10, 2, 0x5fd0e0);
+  g.rect(9, 15, 4, 2, 0x3a9ab0);
+  g.px(30, 15, 0xd83a2e);
+  g.rect(29, 16, 3, 1, 0xd83a2e);
+  g.px(30, 17, 0xd83a2e);
+  g.rect(2, 23, 10, 2, steel);
+  g.rect(10, 22, 4, 4, steel);
+  g.rect(20, 25, 12, 4, steel);
+  g.px(20, 26, 0xe0402f);
+  g.px(20, 28, 0xe0402f);
+  g.rect(12, 31, 30, 1, steel);
+  g.rect(16, 28, 1, 3, steel);
+  g.rect(36, 28, 1, 3, steel);
+  g.rect(26, 4, 3, 4, steel);
+  if (f) g.rect(2, 3, 52, 1, 0x9aa3ad);
+  else {
+    g.rect(16, 3, 24, 1, 0x9aa3ad);
+    g.rect(2, 3, 14, 1, 0x9aa3ad, 90);
+    g.rect(40, 3, 14, 1, 0x9aa3ad, 90);
+  }
+  return g.outline();
+}
+
+function drone(f: number) {
+  const g = new Bmp(18, 12);
+  g.rect(5, 4, 8, 5, 0x5a6270);
+  g.rect(5, 4, 8, 1, 0x8a94a4);
+  g.rect(5, 8, 8, 1, 0x3a404c);
+  g.rect(2, 3, 14, 1, 0x30343f);
+  g.rect(f ? 1 : 2, 2, f ? 5 : 3, 1, 0xc9ced4);
+  g.rect(f ? 12 : 13, 2, f ? 5 : 3, 1, 0xc9ced4);
+  g.rect(8, 6, 2, 2, 0xff5a4a);
+  g.rect(8, 9, 2, 2, 0x30343f);
+  return g.outline();
+}
+
+function supply(med: boolean) {
+  const g = new Bmp(12, 12);
+  if (med) {
+    g.rect(1, 1, 10, 10, PALE);
+    g.rect(1, 9, 10, 2, 0xc9c4a4);
+    g.rect(5, 3, 2, 6, 0xe0402f);
+    g.rect(3, 5, 6, 2, 0xe0402f);
+  } else {
+    g.rect(1, 1, 10, 10, 0x4f6b3a);
+    g.rect(1, 1, 10, 2, 0x6f8f4a);
+    g.rect(1, 9, 10, 2, 0x33482a);
+    g.rect(4, 5, 4, 4, PALE);
+    g.rect(5, 3, 2, 2, PALE);
+    g.px(7, 3, PALE);
+  }
   return g.outline();
 }
 
@@ -442,43 +574,43 @@ function bunker() {
   return g.outline();
 }
 
-function ledge(w: number) {
+function ledge(w: number, t: Theme) {
   const g = new Bmp(w + 2, 14);
   const r = rng(w);
   for (let x = 0; x < w; x++) {
     const depth = 6 + Math.round(Math.sin((x / w) * Math.PI) * 4 + r() * 1.5);
-    g.rect(1 + x, 1, 1, 4, 0x4f9a3a);
-    g.rect(1 + x, 5, 1, Math.min(depth, 8), x % 5 === 0 ? 0x55381f : 0x6b4a2f);
-    if (r() > 0.55) g.px(1 + x, 1, 0x8fd65a);
-    g.px(1 + x, 4, 0x2e6b2c);
+    g.rect(1 + x, 1, 1, 4, t.top);
+    g.rect(1 + x, 5, 1, Math.min(depth, 8), x % 5 === 0 ? t.dirtD : t.dirt);
+    if (r() > 0.55) g.px(1 + x, 1, t.topL);
+    g.px(1 + x, 4, t.topD);
   }
   return g.outline();
 }
 
-function groundTile(seed: number) {
+function groundTile(seed: number, t: Theme) {
   const g = new Bmp(16, 28);
   const r = rng(seed);
-  g.rect(0, 0, 16, 5, 0x4f9a3a);
-  g.rect(0, 5, 16, 1, 0x2e6b2c);
-  g.rect(0, 6, 16, 22, 0x6b4a2f);
-  g.rect(0, 6, 16, 2, 0x55381f);
+  g.rect(0, 0, 16, 5, t.top);
+  g.rect(0, 5, 16, 1, t.topD);
+  g.rect(0, 6, 16, 22, t.dirt);
+  g.rect(0, 6, 16, 2, t.dirtD);
   for (let x = 0; x < 16; x++) {
-    if (r() > 0.5) g.px(x, 0, 0x8fd65a);
-    if (r() > 0.7) g.px(x, 1, 0x8fd65a);
-    if (r() > 0.6) g.px(x, 6, 0x2e6b2c);
+    if (r() > 0.5) g.px(x, 0, t.topL);
+    if (r() > 0.7) g.px(x, 1, t.topL);
+    if (r() > 0.6) g.px(x, 6, t.topD);
   }
-  for (let i = 0; i < 14; i++) g.px(Math.floor(r() * 16), 9 + Math.floor(r() * 18), r() > 0.5 ? 0x55381f : 0x86633f);
+  for (let i = 0; i < 14; i++) g.px(Math.floor(r() * 16), 9 + Math.floor(r() * 18), r() > 0.5 ? t.dirtD : t.dirtL);
   return g;
 }
 
-function bush(seed: number) {
+function bush(seed: number, t: Theme) {
   const g = new Bmp(28, 16);
   const r = rng(seed);
-  for (let i = 0; i < 7; i++) g.disc(5 + Math.floor(r() * 18), 9 + Math.floor(r() * 3), 3 + Math.floor(r() * 3), 0x2e7a3a);
-  for (let i = 0; i < 6; i++) g.disc(5 + Math.floor(r() * 18), 7 + Math.floor(r() * 3), 2, 0x4f9a3a);
-  for (let i = 0; i < 6; i++) g.px(4 + Math.floor(r() * 20), 4 + Math.floor(r() * 5), 0x8fd65a);
-  g.rect(2, 13, 24, 3, 0x2e7a3a);
-  return g.outline(0x163d24);
+  for (let i = 0; i < 7; i++) g.disc(5 + Math.floor(r() * 18), 9 + Math.floor(r() * 3), 3 + Math.floor(r() * 3), t.bush);
+  for (let i = 0; i < 6; i++) g.disc(5 + Math.floor(r() * 18), 7 + Math.floor(r() * 3), 2, t.bushL);
+  for (let i = 0; i < 6; i++) g.px(4 + Math.floor(r() * 20), 4 + Math.floor(r() * 5), t.bushHi);
+  g.rect(2, 13, 24, 3, t.bush);
+  return g.outline(t.bushOut);
 }
 
 function flag(color: number, f: number) {
@@ -574,19 +706,137 @@ function button(on: boolean) {
   return g;
 }
 
-function backdrop(kind: "far" | "mid" | "near") {
+/** Desert mesas and cacti, snowy pines, or the fortress's buildings and pylons: the two closer backdrop layers. */
+function scenery(mid: boolean, theme: number) {
+  const W = 256;
+  const H = mid ? 120 : 150;
+  const g = new Bmp(W, H);
+  const [body, light, dark] = mid ? THEMES[theme].mid : THEMES[theme].near;
+  const base = mid ? 34 : 26;
+  const floor = H - base;
+  const r = rng(theme * 100 + (mid ? 21 : 55));
+  const wrap = (fn: (ox: number) => void) => {
+    fn(0);
+    fn(-W);
+    fn(W);
+  };
+  const n = theme === 2 ? (mid ? 12 : 7) : mid ? 6 : 5;
+  for (let i = 0; i < n; i++) {
+    const x = Math.floor((i + r() * 0.7) * (W / n));
+    const a = r();
+    const b = r();
+    const c = r();
+    const lit: [number, number][] = [];
+    for (let j = 0; j < 14; j++) lit.push([r(), r()]);
+    wrap((ox) => {
+      const X = x + ox;
+      if (theme === 1 && mid) {
+        const w = 26 + Math.floor(a * 30);
+        const h = 28 + Math.floor(b * 38);
+        g.rect(X - 5, floor - Math.floor(h * 0.45), w + 10, Math.floor(h * 0.45), body);
+        g.rect(X, floor - h, w, h, body);
+        g.rect(X, floor - h, w, 2, light);
+        g.rect(X, floor - h + 2, 4, h - 2, dark);
+        for (const [u, v] of lit) g.rect(X + 4 + Math.floor(u * (w - 6)), floor - h + 6 + Math.floor(v * (h - 10)), 1, 3, dark);
+      } else if (theme === 1) {
+        const h = 44 + Math.floor(a * 50);
+        const y = floor - h;
+        g.rect(X, y, 6, h, body);
+        g.rect(X + 1, y - 1, 4, 1, body);
+        g.rect(X + 1, y, 1, h, light);
+        const la = y + Math.floor(h * (0.3 + b * 0.2));
+        const ra = y + Math.floor(h * (0.45 + c * 0.2));
+        g.rect(X - 8, la, 8, 4, body);
+        g.rect(X - 8, la - 12, 4, 12, body);
+        g.rect(X - 7, la - 12, 1, 12, light);
+        g.rect(X + 6, ra, 8, 4, body);
+        g.rect(X + 10, ra - 16, 4, 16, body);
+        g.disc(X + 24 + Math.floor(c * 20), floor, 5 + Math.floor(b * 5), dark);
+      } else if (theme === 2) {
+        const h = (mid ? 44 : 64) + Math.floor(a * (mid ? 30 : 56));
+        const half = (mid ? 9 : 13) + Math.floor(b * 5);
+        const tier = mid ? 11 : 15;
+        const top = floor - h;
+        g.rect(X - 1, top + h - 8, 3, 12, dark);
+        for (let y = 0; y < h - 6; y++) {
+          const k = Math.round(((y % tier) / tier) * half * 0.55 + (y / h) * half * 0.6);
+          g.rect(X - k, top + y, k * 2 + 1, 1, body);
+          if (k > 1) g.rect(X - k, top + y, Math.max(1, Math.floor(k * 0.7)), 1, y % tier < tier - 3 ? light : dark);
+        }
+      } else if (mid) {
+        const w = 22 + Math.floor(a * 28);
+        const h = 30 + Math.floor(b * 52);
+        g.rect(X, floor - h, w, h, body);
+        g.rect(X, floor - h, 2, h, dark);
+        g.rect(X + Math.floor(w / 2), floor - h - 10, 1, 10, body);
+        if (c > 0.5) g.rect(X + 3, floor - h - 5, 6, 5, body);
+        for (const [u, v] of lit) g.rect(X + 4 + Math.floor((u * (w - 8)) / 4) * 4, floor - h + 5 + Math.floor((v * (h - 8)) / 6) * 6, 2, 2, light);
+      } else {
+        const h = 70 + Math.floor(a * 60);
+        const y = floor - h;
+        g.rect(X, y, 3, h, body);
+        g.rect(X + 14, y, 3, h, body);
+        for (let k = 0; k + 16 <= h; k += 16) {
+          g.line(X + 2, y + k, X + 14, y + k + 16, body);
+          g.line(X + 14, y + k, X + 2, y + k + 16, body);
+          g.rect(X, y + k, 17, 1, body);
+        }
+        g.rect(X - 6, y, 29, 3, body);
+        g.rect(X - 6, y + 3, 2, 2, light);
+        g.rect(X + 21, y + 3, 2, 2, light);
+      }
+    });
+  }
+  g.rect(0, floor, W, base, body);
+  if (theme === 3) {
+    for (let x = 0; x < W; x += 16) {
+      g.rect(x, floor - 4, 8, 4, body);
+      if ((x / 16) % 4 === 1) g.rect(x + 3, floor + 4, 2, 2, light);
+    }
+    g.rect(0, floor + 10, W, 1, dark);
+  } else
+    for (let i = 0; i < 40; i++) {
+      const x = Math.floor(r() * W);
+      const y = floor + Math.floor(r() * 4);
+      const rad = 3 + Math.floor(r() * 4);
+      wrap((ox) => g.disc(x + ox, y, rad, i % 3 ? body : theme === 2 ? light : dark));
+    }
+  return g;
+}
+
+function backdrop(kind: "far" | "mid" | "near", theme: number) {
   const W = 256;
   if (kind === "far") {
     const g = new Bmp(W, 90);
+    const [c1, c2] = THEMES[theme].far;
+    if (theme === 3) {
+      const r = rng(91);
+      for (let x = 0; x < W; ) {
+        const w = 8 + Math.floor(r() * 14);
+        const h = 30 + Math.floor(r() * 44);
+        g.rect(x, 90 - h, w, h, c1);
+        if (r() > 0.5) g.rect(x + Math.floor(w / 2), 82 - h, 1, 8, c1);
+        x += w + Math.floor(r() * 6);
+      }
+      for (let x = 0; x < W; ) {
+        const w = 10 + Math.floor(r() * 16);
+        const h = 16 + Math.floor(r() * 26);
+        g.rect(x, 90 - h, w, h, c2);
+        x += w;
+      }
+      return g;
+    }
     const k = (2 * Math.PI) / W;
     for (let x = 0; x < W; x++) {
       const h1 = 52 + 16 * Math.sin(k * x) + 9 * Math.sin(k * 3 * x + 1) + 4 * Math.sin(k * 7 * x + 2);
-      g.rect(x, 90 - Math.round(h1), 1, Math.round(h1), 0x8fc4ae);
+      g.rect(x, 90 - Math.round(h1), 1, Math.round(h1), c1);
+      if (theme === 2) g.rect(x, 90 - Math.round(h1), 1, Math.max(0, Math.round((h1 - 55) * 0.6)), 0xffffff);
       const h2 = 30 + 11 * Math.sin(k * 2 * x + 0.5) + 6 * Math.sin(k * 5 * x + 1.3) + 2 * Math.sin(k * 11 * x);
-      g.rect(x, 90 - Math.round(h2), 1, Math.round(h2), 0x69a88f);
+      g.rect(x, 90 - Math.round(h2), 1, Math.round(h2), c2);
     }
     return g;
   }
+  if (theme !== 0) return scenery(kind === "mid", theme);
   const mid = kind === "mid";
   const H = mid ? 120 : 150;
   const g = new Bmp(W, H);
@@ -628,7 +878,7 @@ let sheet: SpriteSheet | null = null;
 
 export function buildSprites(): SpriteSheet {
   if (sheet) return sheet;
-  const atlas = new Bmp(512, 512);
+  const atlas = new Bmp(512, 1024);
   const frames: Record<string, Frame> = {};
   let cx = 1;
   let cy = 1;
@@ -639,6 +889,7 @@ export function buildSprites(): SpriteSheet {
       cy += rowH + 1;
       rowH = 0;
     }
+    if (cy + b.h > atlas.h) throw new Error(`No room left for the picture ${name}`);
     atlas.blit(b, cx, cy);
     frames[name] = { x: cx, y: cy, w: b.w, h: b.h };
     cx += b.w + 1;
@@ -648,6 +899,20 @@ export function buildSprites(): SpriteSheet {
   add("tank0", tank(0));
   add("tank1", tank(1));
   add("tankWreck", tank(0).shade(0.38));
+  const sand: [number, number, number] = [0xb89a5a, 0x8a6f3c, 0xd8bc7a];
+  add("tankD0", tank(0, ...sand));
+  add("tankD1", tank(1, ...sand));
+  add("tankDWreck", tank(0, ...sand).shade(0.38));
+  add("mech0", mech(0));
+  add("mech1", mech(1));
+  add("mechWreck", mech(0).shade(0.38));
+  add("heli0", heli(0));
+  add("heli1", heli(1));
+  add("heliWreck", heli(0).shade(0.38));
+  add("drone0", drone(0));
+  add("drone1", drone(1));
+  add("pick_med", supply(true));
+  add("pick_ammo", supply(false));
   add("jeep0", jeep(0));
   add("jeep1", jeep(1));
   add("bunker", bunker());
@@ -665,6 +930,10 @@ export function buildSprites(): SpriteSheet {
   add("rifle_idle", soldier(RIFLE, stand));
   walk(2, 2, 0, "gun").forEach((p, i) => add(`rifle_walk${i}`, soldier(RIFLE, p)));
   add("rifle_dead", soldier(RIFLE, { ...stand, arm: "none" }).rot90());
+  add("gren_idle", soldier(GREN, { ...stand, arm: "none" }));
+  walk(2, 2, 0, "none").forEach((p, i) => add(`gren_walk${i}`, soldier(GREN, p)));
+  add("gren_throw", soldier(GREN, { ...stand, arm: "up" }));
+  add("gren_dead", soldier(GREN, { ...stand, arm: "none" }).rot90());
   walk(3, 3, 1, "knife").forEach((p, i) => add(`runner_run${i}`, soldier(RUNNER, p)));
   add("runner_dead", soldier(RUNNER, { ...stand, arm: "none" }).rot90());
 
@@ -672,11 +941,13 @@ export function buildSprites(): SpriteSheet {
   add("barrel", barrel());
   add("rock", rock());
   add("sandbag", sandbags());
-  add("ground0", groundTile(3));
-  add("ground1", groundTile(9));
-  add("bush0", bush(4));
-  add("bush1", bush(12));
-  for (const w of [32, 48, 64, 80]) add(`ledge${w}`, ledge(w));
+  THEMES.forEach((t, i) => {
+    add(`ground0_${i}`, groundTile(3, t));
+    add(`ground1_${i}`, groundTile(9, t));
+    add(`bush0_${i}`, bush(4, t));
+    add(`bush1_${i}`, bush(12, t));
+    for (const w of [32, 48, 64, 80]) add(`ledge${w}_${i}`, ledge(w, t));
+  });
   add("flagRed0", flag(0xc8402e, 0));
   add("flagRed1", flag(0xc8402e, 1));
   add("flagHero0", flag(0x3d86b8, 0));
@@ -711,6 +982,10 @@ export function buildSprites(): SpriteSheet {
   gren.rect(3, 1, 2, 2, 0x9aa3ad);
   gren.px(3, 4, 0x8fae6a);
   add("grenade", gren.outline());
+  const bomb = new Bmp(8, 8);
+  bomb.disc(3.5, 3.5, 2, 0xc8402e);
+  bomb.px(3, 2, 0xffd34a);
+  add("bomb", bomb.outline());
   for (let i = 0; i < 2; i++) {
     const m = new Bmp(10, 9);
     m.rect(0, 3, 5 + i * 3, 3, 0xffd34a);
@@ -785,7 +1060,7 @@ export function buildSprites(): SpriteSheet {
 }
 
 export type Backdrop = { width: number; height: number; pixels: Uint8Array };
-export function buildBackdrop(kind: "far" | "mid" | "near"): Backdrop {
-  const b = backdrop(kind);
+export function buildBackdrop(kind: "far" | "mid" | "near", theme = 0): Backdrop {
+  const b = backdrop(kind, theme);
   return { width: b.w, height: b.h, pixels: b.d };
 }
